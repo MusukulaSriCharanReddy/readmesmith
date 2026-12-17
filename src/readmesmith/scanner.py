@@ -116,6 +116,39 @@ LICENSE_NAMES = {"LICENSE", "LICENSE.md", "LICENSE.txt", "LICENCE", "COPYING"}
 MAX_FILES = 5000  # stop scanning huge repos after this many files
 
 
+def _read_gitignore(root: Path) -> tuple[set[str], set[str]]:
+    """Read simple name and directory entries from the root .gitignore file."""
+    ignored_names: set[str] = set()
+    ignored_dirs: set[str] = set()
+    try:
+        lines = (root / ".gitignore").read_text(errors="ignore").splitlines()
+    except OSError:
+        return ignored_names, ignored_dirs
+
+    for line in lines:
+        pattern = line.strip()
+        if not pattern or pattern.startswith(("#", "!")):
+            continue
+
+        directory_only = pattern.endswith("/")
+        if directory_only:
+            pattern = pattern[:-1]
+        if pattern.startswith("/") or "/" in pattern or any(char in pattern for char in "*?[\\"):
+            continue
+        if directory_only:
+            ignored_dirs.add(pattern)
+        else:
+            ignored_names.add(pattern)
+
+    return ignored_names, ignored_dirs
+
+
+def _is_gitignored(
+    name: str, is_dir: bool, ignored_names: set[str], ignored_dirs: set[str]
+) -> bool:
+    return name in ignored_names or (is_dir and name in ignored_dirs)
+
+
 @dataclass
 class ProjectInfo:
     """Everything readmesmith learned about a project."""
@@ -151,16 +184,25 @@ def scan(path: str | os.PathLike) -> ProjectInfo:
 
     info = ProjectInfo(name=root.name, root=str(root))
     languages: Counter[str] = Counter()
+    ignored_names, ignored_dirs = _read_gitignore(root)
 
     for dirpath, dirnames, filenames in os.walk(root):
         # Edit dirnames in place so os.walk skips ignored folders.
-        dirnames[:] = sorted(d for d in dirnames if d not in IGNORED_DIRS and not d.startswith("."))
+        dirnames[:] = sorted(
+            d
+            for d in dirnames
+            if d not in IGNORED_DIRS
+            and not d.startswith(".")
+            and not _is_gitignored(d, True, ignored_names, ignored_dirs)
+        )
         rel_dir = Path(dirpath).relative_to(root)
 
         if any(part in {"test", "tests", "spec", "__tests__"} for part in rel_dir.parts):
             info.has_tests = True
 
         for filename in sorted(filenames):
+            if _is_gitignored(filename, False, ignored_names, ignored_dirs):
+                continue
             info.file_count += 1
             rel = (rel_dir / filename).as_posix()
             suffix = Path(filename).suffix.lower()
@@ -231,12 +273,17 @@ def _pyproject_dependencies(path: Path) -> list[str]:
 def build_tree(root: Path, max_depth: int = 2, max_entries: int = 40) -> str:
     """Return a small text tree of the project, like the `tree` command."""
     lines = [f"{root.name}/"]
+    ignored_names, ignored_dirs = _read_gitignore(root)
 
     def walk(folder: Path, prefix: str, depth: int) -> None:
         if depth > max_depth or len(lines) >= max_entries:
             return
         visible = (
-            p for p in folder.iterdir() if p.name not in IGNORED_DIRS and not p.name.startswith(".")
+            p
+            for p in folder.iterdir()
+            if p.name not in IGNORED_DIRS
+            and not p.name.startswith(".")
+            and not _is_gitignored(p.name, p.is_dir(), ignored_names, ignored_dirs)
         )
         entries = sorted(
             visible,
