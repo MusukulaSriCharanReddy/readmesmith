@@ -20,6 +20,24 @@ def test_ignores_node_modules(python_project):
     assert "node_modules" not in info.tree
 
 
+def test_ignores_gitignored_folder_and_file(tmp_path):
+    root = tmp_path / "gitignored-app"
+    root.mkdir()
+    (root / ".gitignore").write_text("generated/\nsecrets.txt\n")
+    (root / "main.py").write_text("print('hello')\n")
+    generated = root / "generated"
+    generated.mkdir()
+    (generated / "code.py").write_text("print('generated')\n")
+    (root / "secrets.txt").write_text("private\n")
+
+    info = scan(root)
+
+    assert info.languages == {"Python": 1}
+    assert info.file_count == 2
+    assert "generated/" not in info.tree
+    assert "secrets.txt" not in info.tree
+
+
 def test_detects_node_project(node_project):
     info = scan(node_project)
     assert info.main_language == "JavaScript"
