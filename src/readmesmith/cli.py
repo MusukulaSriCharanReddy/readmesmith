@@ -6,7 +6,7 @@ from pathlib import Path
 import typer
 
 from readmesmith import __version__
-from readmesmith.generator import generate_readme
+from readmesmith.generator import generate_readme, prepare_prompt
 from readmesmith.providers import PROVIDERS, ProviderError
 from readmesmith.scanner import scan as scan_project
 from readmesmith.templates import list_templates
@@ -48,15 +48,22 @@ def generate(
     ),
     force: bool = typer.Option(False, "--force", "-f", help="Overwrite an existing README."),
     stdout: bool = typer.Option(False, "--stdout", help="Print the README instead of saving it."),
+    show_prompt: bool = typer.Option(
+        False, "--show-prompt", help="Print the rendered prompt without calling a provider."
+    ),
 ) -> None:
     """Generate a README.md for a project."""
     target = output or path / "README.md"
-    if not stdout and target.exists() and not force:
+    if not (show_prompt or stdout or force) and target.exists():
         typer.secho(f"{target} already exists. Use --force to overwrite it.", fg="yellow", err=True)
         raise typer.Exit(1)
 
-    typer.secho(f"Scanning {path.resolve()} with the '{provider}' provider...", err=True)
     try:
+        if show_prompt:
+            prompt, _ = prepare_prompt(str(path), template)
+            typer.echo(prompt, nl=False)
+            return
+        typer.secho(f"Scanning {path.resolve()} with the '{provider}' provider...", err=True)
         text, _ = generate_readme(str(path), provider=provider, model=model, template=template)
     except (ValueError, NotADirectoryError, ProviderError) as err:
         typer.secho(f"Error: {err}", fg="red", err=True)

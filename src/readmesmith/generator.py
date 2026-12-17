@@ -7,6 +7,12 @@ from readmesmith.scanner import ProjectInfo, scan
 from readmesmith.templates import get_template
 
 
+def prepare_prompt(path: str, template: str) -> tuple[str, ProjectInfo]:
+    """Render the prompt and return the project information used to fill it."""
+    info = scan(path)
+    return get_template(template).render(info), info
+
+
 def generate_readme(
     path: str,
     provider: str = "offline",
@@ -14,8 +20,7 @@ def generate_readme(
     template: str = "default",
 ) -> tuple[str, ProjectInfo]:
     """Return the README text and the scan results for the project at `path`."""
-    info = scan(path)
-    prompt = get_template(template).render(info)
+    prompt, info = prepare_prompt(path, template)
     text = get_provider(provider, model).generate(prompt, info)
     return clean_output(text), info
 
