@@ -1,0 +1,44 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "readmesmith"
+version = "0.1.0"
+description = "Point it at a repo, get a README. An AI README generator for the command line."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [{ name = "Musukula Sri Charan Reddy" }]
+keywords = ["readme", "documentation", "cli", "llm", "ai", "generator"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Environment :: Console",
+    "Topic :: Software Development :: Documentation",
+]
+dependencies = ["typer>=0.12"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "ruff>=0.5"]
+
+[project.scripts]
+readmesmith = "readmesmith.cli:app"
+
+[project.urls]
+Homepage = "https://github.com/MusukulaSriCharanReddy/readmesmith"
+Issues = "https://github.com/MusukulaSriCharanReddy/readmesmith/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/readmesmith"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["B008"]  # Typer uses function calls in argument defaults
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

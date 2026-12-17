@@ -1,0 +1,17 @@
+<!-- description: A short README with just the essentials -->
+Write a short README.md (under 40 lines) for the project below.
+
+Include only: a title, a one-sentence description, how to install, and how to run it.
+Do not invent features or links. Output only Markdown.
+
+Project facts:
+- Name: $name
+- Main language: $main_language
+- Dependency files: $dependency_files
+- Dependencies: $dependencies
+- Entry points: $entry_points
+
+Code from the entry points:
+```
+$snippets
+```
