@@ -15,6 +15,8 @@ from collections import Counter
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
+from readmesmith import metadata
+
 # Folders we never look inside.
 IGNORED_DIRS = {
     ".git",
@@ -130,6 +132,9 @@ class ProjectInfo:
     license_file: str | None = None
     file_count: int = 0
     tree: str = ""
+    description: str = ""  # the project's own one-line description, if any
+    commands: list[str] = field(default_factory=list)  # e.g. "npm start"
+    test_command: str = ""  # e.g. "pytest"
 
     @property
     def main_language(self) -> str | None:
@@ -182,6 +187,11 @@ def scan(path: str | os.PathLike) -> ProjectInfo:
     info.languages = dict(languages.most_common())
     info.dependencies = read_dependencies(root, info.dependency_files)
     info.tree = build_tree(root)
+    info.description = metadata.read_description(root, info.dependency_files)
+    info.commands = metadata.read_commands(root, info.dependency_files)
+    info.test_command = metadata.guess_test_command(
+        root, info.dependency_files, info.dependencies, info.has_tests
+    )
     return info
 
 
@@ -212,14 +222,7 @@ def read_dependencies(root: Path, dependency_files: dict[str, str]) -> list[str]
 
 
 def _pyproject_dependencies(path: Path) -> list[str]:
-    try:
-        import tomllib  # Python 3.11+
-    except ModuleNotFoundError:  # pragma: no cover - older Pythons
-        return []
-    try:
-        data = tomllib.loads(path.read_text(errors="ignore"))
-    except tomllib.TOMLDecodeError:
-        return []
+    data = metadata.load_toml(path)
     names = []
     for spec in data.get("project", {}).get("dependencies", []):
         for sep in ("==", ">=", "<=", "~=", ">", "<", "[", ";", " "):

@@ -6,10 +6,12 @@ Do not invent features or links. Output only Markdown.
 
 Project facts:
 - Name: $name
+- Description from the project: $description
 - Main language: $main_language
 - Dependency files: $dependency_files
 - Dependencies: $dependencies
 - Entry points: $entry_points
+- Declared commands: $commands
 
 Code from the entry points:
 ```
