@@ -24,7 +24,10 @@ python -m venv .venv
 source .venv/bin/activate        # on Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
 
-# 3. Check that everything works:
+# 3. (Optional) Lint and format automatically on every commit:
+pre-commit install               # needs: pip install pre-commit
+
+# 4. Check that everything works:
 pytest
 readmesmith generate . --stdout
 ```
@@ -36,7 +39,7 @@ git checkout -b my-change        # make a branch
 # ...edit code...
 pytest                           # run the tests
 ruff check . && ruff format .    # lint and format
-git commit -am "Add my change"
+git commit -am "Add my change"   # add a line to CHANGELOG.md if behaviour changed
 git push origin my-change
 ```
 

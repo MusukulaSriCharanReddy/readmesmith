@@ -19,7 +19,7 @@ classifiers = [
 dependencies = ["typer>=0.12"]
 
 [project.optional-dependencies]
-dev = ["pytest>=7", "ruff>=0.5"]
+dev = ["pytest>=7", "ruff>=0.5", "pre-commit>=3"]
 
 [project.scripts]
 readmesmith = "readmesmith.cli:app"
@@ -27,6 +27,7 @@ readmesmith = "readmesmith.cli:app"
 [project.urls]
 Homepage = "https://github.com/MusukulaSriCharanReddy/readmesmith"
 Issues = "https://github.com/MusukulaSriCharanReddy/readmesmith/issues"
+Changelog = "https://github.com/MusukulaSriCharanReddy/readmesmith/blob/main/CHANGELOG.md"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/readmesmith"]
