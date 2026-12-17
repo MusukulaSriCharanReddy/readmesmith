@@ -35,7 +35,10 @@ class OfflineProvider(Provider):
     def generate(self, prompt: str, info: ProjectInfo) -> str:
         lines = [f"# {info.name}", ""]
         lang = info.main_language
-        lines += [f"A {lang} project." if lang else "A software project.", ""]
+        if info.description:
+            lines += [info.description, ""]
+        else:
+            lines += [f"A {lang} project." if lang else "A software project.", ""]
 
         if info.languages:
             lines += ["## Built with", ""]
@@ -46,8 +49,9 @@ class OfflineProvider(Provider):
         if installs:
             lines += ["## Installation", "", "```bash", *installs, "```", ""]
 
-        runs = []
-        for entry in info.entry_points[:3]:
+        # Prefer commands the project declares; fall back to guessing from entry points.
+        runs = list(info.commands)
+        for entry in [] if runs else info.entry_points[:3]:
             suffix = "." + entry.rsplit(".", 1)[-1] if "." in entry else ""
             if suffix in RUN_COMMANDS:
                 runs.append(RUN_COMMANDS[suffix].format(path=entry))
@@ -57,7 +61,10 @@ class OfflineProvider(Provider):
         lines += ["## Project structure", "", "```", info.tree, "```", ""]
 
         if info.has_tests:
-            lines += ["## Running tests", "", "See the tests folder for how to run the tests.", ""]
+            if info.test_command:
+                lines += ["## Running tests", "", "```bash", info.test_command, "```", ""]
+            else:
+                lines += ["## Running tests", "", "See the tests folder for how to run them.", ""]
 
         lines += [
             "## Contributing",

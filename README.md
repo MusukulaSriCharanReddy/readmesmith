@@ -15,11 +15,14 @@ using the LLM of your choice. It also works with no AI at all.
 ```console
 $ readmesmith scan ./todo-api
 Project:       todo-api
+Description:   none
 Main language: Python
 Languages:     Python
 Dependencies:  flask, pytest
 Entry points:  app.py
+Commands:      none
 Has tests:     yes
+Test command:  pytest
 License:       LICENSE
 Files:         4
 
@@ -32,6 +35,8 @@ Wrote todo-api/README.md
 
 - 🔍 **Scans your project**: detects languages, dependency files (`requirements.txt`,
   `package.json`, `Cargo.toml`, `go.mod`, ...), entry points, tests, and license.
+- 🧭 **Reads what your project says about itself**: its description, declared commands
+  (`[project.scripts]`, npm scripts), and how to run its tests.
 - 🤖 **Pluggable LLM providers**: OpenAI (and any OpenAI-compatible API), Anthropic,
   and Ollama for free local models.
 - 📴 **Offline mode**: builds a basic README straight from the scan, no API key needed.

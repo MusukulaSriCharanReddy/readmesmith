@@ -9,12 +9,15 @@ The rest of the file is the prompt. You can use these placeholders, and
 readmesmith fills them in from the scan:
 
     $name             project folder name
+    $description      the project's own one-line description, if it has one
     $main_language    most used language, e.g. "Python"
     $languages        all languages with file counts
     $dependency_files files like requirements.txt, package.json
     $dependencies     dependency names found in those files
     $entry_points     files the project probably starts from
+    $commands         commands the project declares, e.g. "npm start"
     $has_tests        "yes" or "no"
+    $test_command     how to run the tests, e.g. "pytest"
     $license          license file name, or "none found"
     $tree             a small folder tree
     $snippets         the first lines of the entry point files
@@ -49,13 +52,16 @@ class ReadmeTemplate:
 def template_values(info: ProjectInfo) -> dict[str, str]:
     return {
         "name": info.name,
+        "description": info.description or "none given",
         "main_language": info.main_language or "unknown",
         "languages": ", ".join(f"{lang} ({n} files)" for lang, n in info.languages.items())
         or "none detected",
         "dependency_files": ", ".join(info.dependency_files) or "none found",
         "dependencies": ", ".join(info.dependencies) or "none found",
         "entry_points": ", ".join(info.entry_points) or "none found",
+        "commands": ", ".join(info.commands) or "none found",
         "has_tests": "yes" if info.has_tests else "no",
+        "test_command": info.test_command or "unknown",
         "license": info.license_file or "none found",
         "tree": info.tree,
         "snippets": read_snippets(info),
