@@ -1,0 +1,9 @@
+# Optional: run `pip install pre-commit && pre-commit install` once,
+# and ruff will lint and format your code every time you commit.
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.7
+    hooks:
+      - id: ruff
+        args: [--fix]
+      - id: ruff-format
